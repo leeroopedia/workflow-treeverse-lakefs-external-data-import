@@ -1,0 +1,56 @@
+# lakeFS External Data Import - Default Configuration
+#
+# Connection settings for the lakeFS server.
+# These can also be set via environment variables:
+#   LAKEFS_ENDPOINT, LAKEFS_ACCESS_KEY_ID, LAKEFS_SECRET_ACCESS_KEY
+
+lakefs:
+  endpoint: "http://localhost:8000"
+  # access_key_id and secret_access_key should be set via environment
+  # variables or overridden in config/local.yaml (gitignored)
+
+# Import configuration
+import:
+  # Target repository and branch
+  repository: "my-repository"
+  branch: "import-data"
+  source_branch: "main"
+
+  # Commit settings for the import operation
+  commit:
+    message: "Import external data"
+    metadata:
+      source: "external-storage"
+      created_by: "lakefs-import-workflow"
+
+  # Import sources - list of locations to import from.
+  # Each source specifies:
+  #   - type: "common_prefix" (directory) or "object" (single file)
+  #   - path: the external storage URI (s3://, gs://, https://*.blob.core.windows.net/)
+  #   - destination: the target path within the lakeFS branch
+  sources:
+    - type: "common_prefix"
+      path: "s3://my-bucket/data/"
+      destination: "imported/"
+
+  # Polling interval in seconds when monitoring import progress
+  poll_interval_seconds: 2
+
+  # Maximum time to wait for import completion (seconds). 0 = no limit.
+  timeout_seconds: 0
+
+# Verification settings
+verify:
+  # Whether to verify imported objects after import completes
+  enabled: true
+  # Maximum number of objects to check during verification
+  max_objects_to_check: 100
+  # Prefix filter for verification listing (empty = list all)
+  prefix: ""
+
+# Tag settings
+tag:
+  # Whether to create a tag after successful import
+  enabled: true
+  # Tag name pattern. Supports {date}, {time}, {repository}, {branch} placeholders.
+  name_pattern: "import-{date}-{time}"
